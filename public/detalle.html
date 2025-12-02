@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="detalle.css">
+  <meta charset="UTF-8">
+  <title>Detalle del Equipo</title>
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   
+</head>
+<body>
+    
+<div class="container">     
+   <div class="card"> <div class="header"><h1>Detalles del Equipo</h1></div>
+
+    <div class="card-content">
+        <div id="loading" class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>Cargando información del equipo...</p>
+        </div>
+
+  <div id="detalle-equipo" style="display: none;">
+    <section class="equipment-container">
+
+      <!-- Imagen del equipo -->
+      <figure class="equipment-image">
+        <img id="equipo-img" class="equipment-img" src="" alt="Equipo">
+        <figcaption id="categoria-badge" class="category-badge"></figcaption>
+      </figure>
+
+      <!-- Información del equipo -->
+      <section class="equipment-info">
+        <article class="info-item">
+          <div>
+            <p class="info-label">Placa de Identificación</p>
+            <p class="info-value" id="placa-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Fecha de Adquisición</p>
+            <p class="info-value" id="fecha-adquisicion-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Fecha de Activación</p>
+            <p class="info-value" id="fecha-activacion-value"></p>
+          </div>
+        </article>
+
+         <article class="info-item">
+          <div>
+            <p class="info-label">Marca y Modelo</p>
+            <p class="info-value" id="marca-modelo-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Serial</p>
+            <p class="info-value" id="serial-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Usuario Asignado</p>
+            <p class="info-value" id="usuario-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Departamento</p>
+            <p class="info-value" id="ubicacion-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Procesador</p>
+            <p class="info-value" id="procesador-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">Almacenamiento</p>
+            <p class="info-value" id="almacenamiento-value"></p>
+          </div>
+        </article>
+
+        <article class="info-item">
+          <div>
+            <p class="info-label">RAM</p>
+            <p class="info-value" id="ram-value"></p>
+          </div>
+        </article>
+        <article class="info-item">
+          <div>
+            <p class="info-label">Estado</p>
+            <p class="info-value" id="estado-value"></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="description-section">
+        <h3 class="description-title">Descripción </h3>
+        <p class="description-text" id="descripcion-text"></p>
+      </section>
+
+    </section>
+  </div>
+</div>
+
+<script>
+
+// Función auxiliar para seleccionar los bloques por texto de la etiqueta
+function getInfoItemByLabel(labelText) {
+    const items = document.querySelectorAll('.info-item');
+    for (let item of items) {
+        const label = item.querySelector('.info-label');
+        if (label && label.textContent.trim().toLowerCase() === labelText.toLowerCase()) {
+            return item;
+        }
+    }
+    return null;
+}
+
+// Función para obtener la URL correcta de la imagen
+function obtenerUrlImagen(equipo) {
+    if (equipo.imagen) {
+        // Si ya tiene una ruta definida, usarla
+        return equipo.imagen;
+    } else {
+        // Si no tiene imagen, usar la genérica según categoría
+        return `imagen/generica/${equipo.categoria}.jpg`;
+    }
+}
+
+// Obtener parámetros de la URL
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+// Función para formatear fechas
+function soloFecha(fecha) {
+  if (!fecha) return 'No especificada';
+  const f = new Date(fecha);
+  if (isNaN(f)) return fecha.split('T')[0].split(' ')[0];
+  // Formato dd/mm/yyyy
+  return `${f.getDate().toString().padStart(2, '0')}/${(f.getMonth()+1).toString().padStart(2, '0')}/${f.getFullYear()}`;
+}
+
+if (!id) {
+
+  document.getElementById('loading').innerHTML = '<p>❌ Error: Falta el parámetro id</p>';
+} else {
+  // Buscar el equipo en el servidor
+  fetch('/api/inventario')
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`Error del servidor: ${res.status}`);
+      }
+      return res.json();
+    })
+    .then(data => {
+      // Unificar todos los equipos en un solo array
+      const todos = [];
+      if (Array.isArray(data.equipos_complejos)) todos.push(...data.equipos_complejos);
+      if (Array.isArray(data.equipos_perifericos)) todos.push(...data.equipos_perifericos);
+
+      // Buscar el equipo por id
+      const equipo = todos.find(e => String(e.id_equipo) === String(id));
+
+      if (!equipo) {
+        document.getElementById('loading').innerHTML = `<p>❌ Error: No se encontró el equipo con id <strong>${id}</strong></p>`;
+        return;
+      }
+
+      // ✅ EQUIPO ENCONTRADO - Mostrar información
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('detalle-equipo').style.display = 'block';
+
+      // Llenar todos los campos
+      document.getElementById('placa-value').textContent = equipo.placa || 'N/A';
+      document.getElementById('serial-value').textContent = equipo.serial || '-';
+      document.getElementById('usuario-value').textContent = equipo.usuario || 'Sin asignar';
+      document.getElementById('ubicacion-value').textContent = equipo.ubicacion || 'No especificada';
+      document.getElementById('procesador-value').textContent = equipo.procesador || '-';
+      document.getElementById('almacenamiento-value').textContent = equipo.almacenamiento || '-';
+      document.getElementById('ram-value').textContent = equipo.ram || '-';
+      document.getElementById('estado-value').textContent = equipo.estado || '-';
+      document.getElementById('categoria-badge').textContent = equipo.categoria ? equipo.categoria.toUpperCase() : 'GENERAL';
+      document.getElementById('descripcion-text').textContent = equipo.descripcion || 'Sin descripción disponible';
+      document.getElementById('fecha-adquisicion-value').textContent = soloFecha(equipo.fecha_adquisicion);
+      document.getElementById('fecha-activacion-value').textContent = soloFecha(equipo.fecha_activacion); 
+      document.getElementById('marca-modelo-value').textContent = equipo.marca || 'No especificada';
+      // 🖼️ MANEJO ROBUSTO DE IMÁGENES
+      const img = document.getElementById('equipo-img');
+      img.src = obtenerUrlImagen(equipo);
+
+      img.onerror = function () {
+        console.log(`❌ Error cargando imagen: ${this.src}`);
+
+        // Si falla, intentar con imagen genérica de la categoría
+        const imagenGenerica = `imagen/generica/${equipo.categoria}.jpg`;
+        if (this.src !== imagenGenerica && this.src !== window.location.origin + '/' + imagenGenerica) {
+          console.log(`🔄 Intentando con imagen genérica: ${imagenGenerica}`);
+          this.src = imagenGenerica;
+        } else {
+          // Si también falla la genérica, usar placeholder
+          console.log('🔄 Usando placeholder por defecto');
+          this.src = "https://via.placeholder.com/250x250/8b5cf6/ffffff?text=Sin+Imagen";
+        }
+      };
+
+      img.onload = function () {
+        console.log(`✅ Imagen cargada correctamente: ${this.src}`);
+      };
+
+      // Mostrar u ocultar campos según tipo de equipo
+      const equiposComplejos = ['laptop', 'cpu', 'tablet', 'celular', 'tableta'];
+      const esComplejo = equipo.categoria && equiposComplejos.includes(equipo.categoria.toLowerCase());
+
+      const procesadorItem = getInfoItemByLabel("Procesador");
+      const almacenamientoItem = getInfoItemByLabel("Almacenamiento");
+      const ramItem = getInfoItemByLabel("RAM");
+
+      if (procesadorItem) procesadorItem.style.display = esComplejo ? 'flex' : 'none';
+      if (almacenamientoItem) almacenamientoItem.style.display = esComplejo ? 'flex' : 'none';
+      if (ramItem) ramItem.style.display = esComplejo ? 'flex' : 'none';
+
+      // Colorear estado
+      const estadoElement = document.getElementById('estado-value');
+      if (equipo.estado && equipo.estado.toLowerCase() === 'activo') {
+        estadoElement.className = 'info-value estado-activo';
+      } else if (equipo.estado && equipo.estado.toLowerCase() === 'inactivo') {
+        estadoElement.className = 'info-value estado-inactivo';
+      } else if (equipo.estado && equipo.estado.toLowerCase() === 'baja') {
+        estadoElement.className = 'info-value estado-baja';
+      } else {
+        estadoElement.className = 'info-value';
+      }
+    })
+    .catch(err => {
+      console.error('❌ Error:', err);
+      document.getElementById('loading').innerHTML = `<p>❌ Error al cargar los datos del equipo: ${err.message}</p>`;
+    });
+}
+</script>

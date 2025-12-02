@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario Tecnológico</title>
+  <link rel="stylesheet" href="inventario.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <img src="imagen/LogoBlanco.png" alt="Logo"  style="width: 150px; ">
+        <div class="header-title">
+          <h1>Inventario Tecnológico</h1>
+          <p>Gestión de equipos de la empresa</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div id="filtro-complejos" class="filtros"></div>
+<div id="filtro-zona" class="filtros zona"></div>
+
+<div class="main-content">
+  <div class="equipos-complejos">
+    <section >
+      <h2>Equipos Complejos</h2>
+      <input type="text" id="buscador-complejos" placeholder="Buscar..." oninput="filtrar('complejos')" />
+      
+      <div id="items-complejos" class="items-content"></div>
+    </section>
+  </div>
+  <div class="equipos-perifericos" >
+    <section >
+      <h2>Periféricos</h2>
+      <input type="text" id="buscador-perifericos" placeholder="Buscar..." oninput="filtrar('perifericos')" />
+      <div id="items-perifericos" class="items-content" ></div>
+    </section>
+  </div>
+</div>
+ 
+<!-- Modal Agregar Equipo (Unificado) -->
+
+<script src="main_inv.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0C0C3B 0%, #1a1a4e 25%, #2d2d6b 50%, #404088 75%, #5555a5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Fondo animado */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                opacity: 0.3;
+            }
+            50% { 
+                transform: scale(1.1) rotate(5deg);
+                opacity: 0.5;
+            }
+        }
+
+        /* Contenedor principal */
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 25px 50px rgba(12, 12, 59, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 420px;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Formulario contenedor con animación de rotación */
+        .form-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 580px;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .form-wrapper.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Formularios */
+        .form-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 580px;
+        }
+
+        .form-back {
+            transform: rotateY(180deg);
+        }
+        .form-side img {
+            display: block;
+            margin: 0 auto  auto;
+            width: 150px;      /* Ajusta el tamaño aquí */
+            height: auto;
+            max-width: 160px;  /* Opcional: tamaño máximo */
+            }
+
+        /* Título */
+        .form-title {
+            text-align: center;
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(12, 12, 59, 0.5);
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Campos de entrada */
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #7777c6;
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 20px rgba(119, 119, 198, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: linear-gradient(135deg, #0C0C3B, #2d2d6b);
+            color: #ffffff;
+            padding: 2px 8px;
+            font-size: 12px;
+            border-radius: 8px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Botones */
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #5555a5, #7777c6);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(85, 85, 165, 0.4);
+            background: linear-gradient(135deg, #6666b6, #8888d7);
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        /* Enlace de cambio */
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .toggle-form a {
+            color: #7777c6;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .toggle-form a:hover {
+            color: #8888d7;
+            text-shadow: 0 0 10px rgba(119, 119, 198, 0.5);
+        }
+
+        /* Separador */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .divider span {
+            padding: 0 15px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+
+        /* Efectos de partículas */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: floatParticle 15s linear infinite;
+        }
+
+        .particle:nth-child(2n) {
+            background: rgba(119, 119, 198, 0.6);
+            animation-duration: 12s;
+        }
+
+        .particle:nth-child(3n) {
+            background: rgba(85, 85, 165, 0.6);
+            animation-duration: 18s;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10px) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+
+
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .login-container {
+                max-width: 100%;
+                min-height: 550px;
+            }
+            
+            .form-side {
+                padding: 30px 25px;
+                min-height: 530px;
+            }
+            
+            .form-wrapper {
+                min-height: 530px;
+            }
+            
+            .form-title {
+                font-size: 1.5rem;
+            }
+
+            .input-group {
+                margin-bottom: 18px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .login-container {
+                min-height: 90vh;
+            }
+            
+            .form-wrapper {
+                min-height: calc(90vh - 40px);
+            }
+            
+            .form-side {
+                min-height: calc(90vh - 40px);
+                padding: 30px 40px;
+            }
+
+            .form-title {
+                margin-bottom: 10px;
+            }
+
+            .form-subtitle {
+                margin-bottom: 25px;
+            }
+
+            .input-group {
+                margin-bottom: 18px;
+            }
+
+            .divider {
+                margin: 12px 0;
+            }
+
+            .toggle-form {
+                margin-top: 15px;
+            }
+        }
+
+        /* Animación de entrada */
+        .login-container {
+            animation: slideIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    <!-- Partículas de fondo -->
+    <div class="particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 6s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 8s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 10s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 12s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 14s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 16s;"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="form-wrapper" id="formWrapper">
+            <!-- Formulario de Login (Frente) -->
+            <div class="form-side form-front">
+
+                <img src="imagen/LogoBlanco.png" alt="Logo" >
+                <h2 class="form-title">Bienvenido</h2>
+                <p class="form-subtitle">Inicia sesión para continuar</p>
+                
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="text" id="loginUser" placeholder="Usuario" required>
+                        <label for="loginUser">Usuario</label>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" placeholder="Contraseña" required>
+                        <label for="loginPassword">Contraseña</label>
+                    </div>
+            
+                    <button type="submit" class="btn-primary">Iniciar Sesión</button>
+
+                </form>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const formWrapper = document.getElementById('formWrapper'); 
+        const showLoginBtn = document.getElementById('showLogin');
+        const loginForm = document.getElementById('loginForm');
+        const guestBtn = document.getElementById('guestBtn');
+
+        
+
+        // Efectos de entrada mejorados
+        window.addEventListener('load', () => {
+            // Crear más partículas dinámicamente
+            const particlesContainer = document.querySelector('.particles');
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        });
+
+        // Efectos de hover en inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+// LOGIN
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const usuario = document.getElementById('loginUser').value;
+  const password = document.getElementById('loginPassword').value;
+
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usuario, password })
+  });
+    const data = await res.json();
+    if (data.success) {
+      if (data.role === 'administrador') {
+        window.location.href = "inventario.html";
+      } else {
+        window.location.href = "inventario_inv.html";
+      }
+    } else {
+      alert(data.message || "Usuario o contraseña incorrectos");
+    }
+  });
+
+    </script>
+</body>
+</html>
